@@ -11,19 +11,19 @@ export default function Register() {
   });
   const [mensaje, setMensaje] = useState("");
   const [cargando, setCargando] = useState(false);
-  const [tipoMensaje, setTipoMensaje] = useState(""); 
+  const [tipoMensaje, setTipoMensaje] = useState("");
 
   const handleChange = (e) => {
     setFormData({
       ...formData,
       [e.target.name]: e.target.value
     });
-    setMensaje(""); 
+    setMensaje("");
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
     if (!formData.name || !formData.email || !formData.password || !formData.confirmPassword) {
       setMensaje("Por favor, completa todos los campos");
       setTipoMensaje("error");
@@ -63,14 +63,12 @@ export default function Register() {
       if (response.ok && data.success) {
         setMensaje(data.message || "Usuario registrado exitosamente");
         setTipoMensaje("success");
-        
-        // Guardar token en localStorage
+
         if (data.token) {
           localStorage.setItem("token", data.token);
           localStorage.setItem("user", JSON.stringify(data.data.user));
         }
 
-        // Redirigir después de 2 segundos
         setTimeout(() => {
           navigate("/");
         }, 2000);
@@ -90,14 +88,17 @@ export default function Register() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-black flex items-center justify-center px-4 py-12">
       <div className="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md">
-        {/* LOGO */}
+
+        {/* LOGO CLICKEABLE */}
         <div className="text-center mb-8">
-          <h2 className="text-4xl font-bold text-gray-900">
-            MEN'S TIME
-          </h2>
-          <div className="inline-block mt-2 px-4 py-2 bg-gray-900 text-white rounded-full font-bold text-sm">
-            MT
-          </div>
+          <Link to="/" className="inline-block cursor-pointer select-none">
+            <h2 className="text-4xl font-bold text-gray-900">
+              MEN'S TIME
+            </h2>
+            <div className="inline-block mt-2 px-4 py-2 bg-gray-900 text-white rounded-full font-bold text-sm shadow">
+              MT
+            </div>
+          </Link>
         </div>
 
         {/* TÍTULO */}
@@ -107,6 +108,7 @@ export default function Register() {
 
         {/* FORMULARIO */}
         <form onSubmit={handleSubmit} className="space-y-5">
+
           {/* NOMBRE */}
           <div>
             <label className="block text-gray-700 font-semibold mb-2">
@@ -152,7 +154,7 @@ export default function Register() {
             />
           </div>
 
-          {/* CONFIRMAR PASSWORD */}
+          {/* CONFIRM PASSWORD */}
           <div>
             <label className="block text-gray-700 font-semibold mb-2">
               Confirmar contraseña
@@ -177,7 +179,7 @@ export default function Register() {
           </button>
         </form>
 
-        {/* MENSAJE */}
+        {/* MENSAJES */}
         {mensaje && (
           <div
             className={`mt-5 p-4 rounded-lg text-center font-semibold ${
@@ -190,7 +192,7 @@ export default function Register() {
           </div>
         )}
 
-        {/* LINK A LOGIN */}
+        {/* LINK LOGIN */}
         <p className="text-center text-gray-600 mt-6">
           ¿Ya tienes cuenta?{" "}
           <Link
