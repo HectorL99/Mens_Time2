@@ -1,83 +1,76 @@
-import { Link } from "react-router-dom";
-import React, { useEffect, useState } from "react";
-import "../App.css";
+import { useState, useEffect } from "react";
+import Navbar from "./Navbar";
+import Footer from "./Footer";
 
 export default function HomePage() {
   const [productos, setProductos] = useState([]);
   const [cargando, setCargando] = useState(true);
 
-  // Llamada a la API
   useEffect(() => {
-    const obtenerProductos = async () => {
-      try {
-        const res = await fetch("https://fakestoreapi.com/products");
-        const data = await res.json();
+    // Cargar productos desde la API
+    fetch("https://fakestoreapi.com/products/category/jewelery")
+      .then((res) => res.json())
+      .then((data) => {
         setProductos(data);
-      } catch (error) {
-        console.error("Error al cargar productos:", error);
-      } finally {
         setCargando(false);
-      }
-    };
-    obtenerProductos();
+      })
+      .catch((error) => {
+        console.error("Error al cargar productos:", error);
+        setCargando(false);
+      });
   }, []);
 
   return (
-    <div className="home-page">
+    <div className="min-h-screen bg-gray-50">
+      {/* NAVBAR */}
+      <Navbar />
 
-      {/* 🔹 NAVBAR */}
-      <nav className="navbar">
-        <div className="navbar-container">
-          <div className="navbar-logo">
-
-            <h2>MEN’S TIME <span className="logo-dot">MT</span></h2>
-          </div>
-
-          <ul className="navbar-links">
-            <li><Link to="/">Inicio</Link></li>
-            <li><Link to="/catalogo">Catálogo</Link></li>
-            <li><Link to="/contacto">Contacto</Link></li>       {/* ✔ CORREGIDO */}
-            <li><Link to="/mi-cuenta">Mi cuenta</Link></li>     {/* ✔ CORREGIDO */}
-          </ul>
-
-          {/* 🔍 Barra de búsqueda e íconos */}
-          <div className="navbar-right">
-            <div className="search-box">
-              <input type="text" placeholder="Buscar..." />
-              <img src="/icon-search.png" alt="Buscar" className="search-icon" />
-            </div>
-            <img src="/icon-cart.png" alt="Carrito" className="cart-icon" />
-          </div>
-        </div>
-      </nav>
-
-      {/* HERO */}
-      <section className="hero">
-        <div className="hero-content">
-          <img className="hero-watch" src="/reloj6.jpg" alt="Reloj principal" />
-          <h1>Relojes</h1>
-          <button className="btn-shop">Comprar ahora</button>
+      {/* HERO SECTION */}
+      <section className="relative h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-black">
+        <div className="absolute inset-0 flex flex-col items-center justify-center text-white">
+          <img
+            className="w-64 h-64 md:w-96 md:h-96 object-cover rounded-full shadow-2xl mb-8"
+            src="/reloj6.jpg"
+            alt="Reloj principal"
+          />
+          <h1 className="text-5xl md:text-7xl font-bold mb-6 tracking-wider">
+            Relojes
+          </h1>
+          <button className="bg-white text-gray-900 px-8 py-4 rounded-full font-semibold text-lg hover:bg-gray-200 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105">
+            Comprar ahora
+          </button>
         </div>
       </section>
 
-      {/* CATÁLOGO DESDE API */}
-      <section className="section">
-        <h2>Catálogo Destacado</h2>
+      {/* CATÁLOGO DESTACADO DESDE API */}
+      <section className="py-16 px-4 md:px-8 lg:px-16">
+        <h2 className="text-4xl font-bold text-center text-gray-800 mb-12">
+          Catálogo Destacado
+        </h2>
         {cargando ? (
-          <p className="loading">Cargando productos...</p>
+          <p className="text-center text-gray-600 text-xl">
+            Cargando productos...
+          </p>
         ) : (
-          <div className="products-grid">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 max-w-7xl mx-auto">
             {productos.slice(0, 4).map((producto) => (
-              <div key={producto.id} className="product">
+              <div
+                key={producto.id}
+                className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-shadow duration-300 transform hover:-translate-y-2"
+              >
                 <img
                   src={producto.image}
                   alt={producto.title}
-                  className="reloj-img"
+                  className="w-full h-64 object-cover"
                 />
-                <p className="product-title">{producto.title}</p>
-                <span className="product-price">
-                  S/ {(producto.price * 3.8).toFixed(2)}
-                </span>
+                <div className="p-4">
+                  <p className="text-gray-800 font-medium mb-2 line-clamp-2 h-12">
+                    {producto.title}
+                  </p>
+                  <span className="text-2xl font-bold text-gray-900">
+                    S/ {(producto.price * 3.8).toFixed(2)}
+                  </span>
+                </div>
               </div>
             ))}
           </div>
@@ -85,91 +78,108 @@ export default function HomePage() {
       </section>
 
       {/* NOVEDADES */}
-      <section className="section novedades">
-        <h2>Novedades</h2>
-        <div className="novedades-grid">
-          <div className="novedad-item">
-            <img src="/nov-reloj1.webp" alt="G-SHOCK" />
-            <p>G-SHOCK</p>
+      <section className="py-16 px-4 md:px-8 lg:px-16 bg-white">
+        <h2 className="text-4xl font-bold text-center text-gray-800 mb-12">
+          Novedades
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+          <div className="group cursor-pointer">
+            <div className="overflow-hidden rounded-lg shadow-lg">
+              <img
+                src="/nov-reloj1.webp"
+                alt="G-SHOCK"
+                className="w-full h-80 object-cover group-hover:scale-110 transition-transform duration-500"
+              />
+            </div>
+            <p className="text-2xl font-semibold text-center mt-4 text-gray-800">
+              G-SHOCK
+            </p>
           </div>
-          <div className="novedad-item">
-            <img src="/nov-reloj2.webp" alt="Edifice" />
-            <p>EDIFICE</p>
+
+          <div className="group cursor-pointer">
+            <div className="overflow-hidden rounded-lg shadow-lg">
+              <img
+                src="/nov-reloj2.webp"
+                alt="Edifice"
+                className="w-full h-80 object-cover group-hover:scale-110 transition-transform duration-500"
+              />
+            </div>
+            <p className="text-2xl font-semibold text-center mt-4 text-gray-800">
+              EDIFICE
+            </p>
           </div>
-          <div className="novedad-item">
-            <img src="/nov-reloj3.webp" alt="Baby-G" />
-            <p>BABY-G</p>
+
+          <div className="group cursor-pointer">
+            <div className="overflow-hidden rounded-lg shadow-lg">
+              <img
+                src="/nov-reloj3.webp"
+                alt="Baby-G"
+                className="w-full h-80 object-cover group-hover:scale-110 transition-transform duration-500"
+              />
+            </div>
+            <p className="text-2xl font-semibold text-center mt-4 text-gray-800">
+              BABY-G
+            </p>
           </div>
         </div>
       </section>
 
       {/* LO MÁS VENDIDO */}
-      <section className="section">
-        <h2>Lo Más Vendido</h2>
-        <div className="products-grid">
-          <div className="product">
-            <img src="/mas_vendidoreloj1.webp" alt="Reloj Mujer" />
-            <p className="product-title">Reloj Bulova Para Mujer 821-11</p>
-            <span className="product-price">S/ 150.00</span>
+      <section className="py-16 px-4 md:px-8 lg:px-16 bg-gray-50">
+        <h2 className="text-4xl font-bold text-center text-gray-800 mb-12">
+          Lo Más Vendido
+        </h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
+          <div className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-shadow duration-300 transform hover:-translate-y-2">
+            <img
+              src="/mas_vendidoreloj1.webp"
+              alt="Reloj Mujer"
+              className="w-full h-64 object-cover"
+            />
+            <div className="p-4">
+              <p className="text-gray-800 font-medium mb-2">
+                Reloj Bulova Para Mujer 821-11
+              </p>
+              <span className="text-2xl font-bold text-gray-900">
+                S/ 150.00
+              </span>
+            </div>
           </div>
 
-          <div className="product">
-            <img src="/mas_vendidoreloj2.webp" alt="Reloj Hombre Guess" />
-            <p className="product-title">Reloj Hombre Guess GW0321</p>
-            <span className="product-price">S/ 300.00</span>
+          <div className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-shadow duration-300 transform hover:-translate-y-2">
+            <img
+              src="/mas_vendidoreloj2.webp"
+              alt="Reloj Hombre Guess"
+              className="w-full h-64 object-cover"
+            />
+            <div className="p-4">
+              <p className="text-gray-800 font-medium mb-2">
+                Reloj Hombre Guess GW0321
+              </p>
+              <span className="text-2xl font-bold text-gray-900">
+                S/ 300.00
+              </span>
+            </div>
           </div>
 
-          <div className="product">
-            <img src="/mas_vendidoreloj3.webp" alt="Reloj Mujer Guess" />
-            <p className="product-title">Reloj Guess Para Mujer GW0529</p>
-            <span className="product-price">S/ 350.00</span>
+          <div className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-shadow duration-300 transform hover:-translate-y-2">
+            <img
+              src="/mas_vendidoreloj3.webp"
+              alt="Reloj Mujer Guess"
+              className="w-full h-64 object-cover"
+            />
+            <div className="p-4">
+              <p className="text-gray-800 font-medium mb-2">
+                Reloj Guess Para Mujer GW0529
+              </p>
+              <span className="text-2xl font-bold text-gray-900">
+                S/ 350.00
+              </span>
+            </div>
           </div>
         </div>
       </section>
-
-      {/* FOOTER */}
-      <footer className="footer">
-        <div className="footer-container">
-          <div className="footer-col">
-            <h4>Contáctanos</h4>
-            <p>contacto@menstime.pe</p>
-            <p>+51 906670174</p>
-            <p>Av. Amazonas #555 - Pucallpa</p>
-          </div>
-
-          <div className="footer-col">
-            <h4>Categorías Especiales</h4>
-            <ul>
-              <li>Blogs</li>
-              <li>Día del padre</li>
-              <li>Fiestas Patrias</li>
-              <li>Black Friday</li>
-              <li>Navidad</li>
-            </ul>
-          </div>
-
-          <div className="footer-col">
-            <h4>Atención al Cliente</h4>
-            <ul>
-              <li>¿Quiénes somos?</li>
-              <li>Preguntas frecuentes</li>
-              <li>Términos y condiciones</li>
-              <li>Política de reembolso</li>
-              <li>Política de privacidad</li>
-              <li>Libro de reclamaciones</li>
-            </ul>
-          </div>
-
-          <div className="footer-col">
-            <h4>Síguenos en</h4>
-            <p>Facebook | Instagram | TikTok</p>
-          </div>
-        </div>
-
-        <div className="footer-bottom">
-          <p>MEN’S TIME © {new Date().getFullYear()}</p>
-        </div>
-      </footer>
+      <Footer></Footer>
     </div>
   );
 }

@@ -1,10 +1,10 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom"; 
-import "../App.css";
 
 export default function MiCuenta() {
   const [mostrarPassword, setMostrarPassword] = useState(false);
 
+  //Traer tu api de registro 
   return (
     <div className="login-container">
 

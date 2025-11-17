@@ -1,128 +1,206 @@
-import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import "../App.css";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 
-export default function CrearCuenta() {
+export default function Register() {
   const navigate = useNavigate();
-
-  const [form, setForm] = useState({
-    nombres: "",
-    apellidos: "",
+  const [formData, setFormData] = useState({
+    name: "",
     email: "",
     password: "",
-    confirmPassword: "",
+    confirmPassword: ""
   });
-
   const [mensaje, setMensaje] = useState("");
+  const [cargando, setCargando] = useState(false);
+  const [tipoMensaje, setTipoMensaje] = useState(""); 
 
   const handleChange = (e) => {
-    setForm({
-      ...form,
+    setFormData({
+      ...formData,
       [e.target.name]: e.target.value
     });
+    setMensaje(""); 
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setMensaje("");
-
-    if (form.password !== form.confirmPassword) {
-      setMensaje("Las contraseñas no coinciden");
+    
+    if (!formData.name || !formData.email || !formData.password || !formData.confirmPassword) {
+      setMensaje("Por favor, completa todos los campos");
+      setTipoMensaje("error");
       return;
     }
 
+    if (formData.password !== formData.confirmPassword) {
+      setMensaje("Las contraseñas no coinciden");
+      setTipoMensaje("error");
+      return;
+    }
+
+    if (formData.password.length < 6) {
+      setMensaje("La contraseña debe tener al menos 6 caracteres");
+      setTipoMensaje("error");
+      return;
+    }
+
+    setCargando(true);
+    setMensaje("");
+
     try {
-      const res = await fetch("http://localhost:3000/api/auth/register", {
+      const response = await fetch("http://localhost:3000/api/auth/register", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json"
+        },
         body: JSON.stringify({
-          email: form.email,
-          name: `${form.nombres} ${form.apellidos}`,
-          password: form.password
+          name: formData.name,
+          email: formData.email,
+          password: formData.password
         })
       });
 
-      const data = await res.json();
+      const data = await response.json();
 
-      if (!res.ok) {
+      if (response.ok && data.success) {
+        setMensaje(data.message || "Usuario registrado exitosamente");
+        setTipoMensaje("success");
+        
+        // Guardar token en localStorage
+        if (data.token) {
+          localStorage.setItem("token", data.token);
+          localStorage.setItem("user", JSON.stringify(data.data.user));
+        }
+
+        // Redirigir después de 2 segundos
+        setTimeout(() => {
+          navigate("/");
+        }, 2000);
+      } else {
         setMensaje(data.message || "Error al registrar usuario");
-        return;
+        setTipoMensaje("error");
       }
-
-      // 🔥 GUARDAR TOKEN Y USUARIO — MUY IMPORTANTE
-      localStorage.setItem("token", data.token);
-      localStorage.setItem("user", JSON.stringify(data.user));
-
-      setMensaje("Usuario registrado correctamente ✔️");
-
-      // 🔥 REDIRIGIR A MI CUENTA
-      setTimeout(() => {
-        navigate("/mi-cuenta");
-      }, 1000);
-
     } catch (error) {
-      setMensaje("Error en el servidor");
+      console.error("Error:", error);
+      setMensaje("Error de conexión. Intenta nuevamente.");
+      setTipoMensaje("error");
+    } finally {
+      setCargando(false);
     }
   };
 
   return (
-    <div className="register-container">
+    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-black flex items-center justify-center px-4 py-12">
+      <div className="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md">
+        {/* LOGO */}
+        <div className="text-center mb-8">
+          <h2 className="text-4xl font-bold text-gray-900">
+            MEN'S TIME
+          </h2>
+          <div className="inline-block mt-2 px-4 py-2 bg-gray-900 text-white rounded-full font-bold text-sm">
+            MT
+          </div>
+        </div>
 
-      <div className="register-logo">
-        <h2>MEN’S TIME <span className="logo-dot">MT</span></h2>
+        {/* TÍTULO */}
+        <h3 className="text-3xl font-bold text-center text-gray-800 mb-8">
+          Crea tu cuenta
+        </h3>
+
+        {/* FORMULARIO */}
+        <form onSubmit={handleSubmit} className="space-y-5">
+          {/* NOMBRE */}
+          <div>
+            <label className="block text-gray-700 font-semibold mb-2">
+              Nombre completo
+            </label>
+            <input
+              type="text"
+              name="name"
+              value={formData.name}
+              onChange={handleChange}
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all"
+              placeholder="Ingresa tu nombre"
+            />
+          </div>
+
+          {/* EMAIL */}
+          <div>
+            <label className="block text-gray-700 font-semibold mb-2">
+              Correo electrónico
+            </label>
+            <input
+              type="email"
+              name="email"
+              value={formData.email}
+              onChange={handleChange}
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all"
+              placeholder="ejemplo@correo.com"
+            />
+          </div>
+
+          {/* PASSWORD */}
+          <div>
+            <label className="block text-gray-700 font-semibold mb-2">
+              Contraseña
+            </label>
+            <input
+              type="password"
+              name="password"
+              value={formData.password}
+              onChange={handleChange}
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all"
+              placeholder="Mínimo 6 caracteres"
+            />
+          </div>
+
+          {/* CONFIRMAR PASSWORD */}
+          <div>
+            <label className="block text-gray-700 font-semibold mb-2">
+              Confirmar contraseña
+            </label>
+            <input
+              type="password"
+              name="confirmPassword"
+              value={formData.confirmPassword}
+              onChange={handleChange}
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all"
+              placeholder="Repite tu contraseña"
+            />
+          </div>
+
+          {/* BOTÓN */}
+          <button
+            type="submit"
+            disabled={cargando}
+            className="w-full bg-gray-900 text-white py-4 rounded-lg font-bold text-lg hover:bg-gray-800 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+          >
+            {cargando ? "Registrando..." : "Registrarse"}
+          </button>
+        </form>
+
+        {/* MENSAJE */}
+        {mensaje && (
+          <div
+            className={`mt-5 p-4 rounded-lg text-center font-semibold ${
+              tipoMensaje === "success"
+                ? "bg-green-100 text-green-800 border border-green-300"
+                : "bg-red-100 text-red-800 border border-red-300"
+            }`}
+          >
+            {mensaje}
+          </div>
+        )}
+
+        {/* LINK A LOGIN */}
+        <p className="text-center text-gray-600 mt-6">
+          ¿Ya tienes cuenta?{" "}
+          <Link
+            to="/login"
+            className="text-gray-900 font-semibold hover:underline"
+          >
+            Inicia sesión
+          </Link>
+        </p>
       </div>
-
-      <h3 className="register-title">Crea tu cuenta</h3>
-
-      <form className="register-form" onSubmit={handleSubmit}>
-
-        <label>Nombres</label>
-        <input
-          type="text"
-          name="nombres"
-          onChange={handleChange}
-          className="register-input"
-        />
-
-        <label>Apellidos</label>
-        <input
-          type="text"
-          name="apellidos"
-          onChange={handleChange}
-          className="register-input"
-        />
-
-        <label>Correo electrónico</label>
-        <input
-          type="email"
-          name="email"
-          onChange={handleChange}
-          className="register-input"
-        />
-
-        <label>Contraseña</label>
-        <input
-          type="password"
-          name="password"
-          onChange={handleChange}
-          className="register-input"
-        />
-
-        <label>Confirmar contraseña</label>
-        <input
-          type="password"
-          name="confirmPassword"
-          onChange={handleChange}
-          className="register-input"
-        />
-
-        <button className="register-btn">Registrarse</button>
-      </form>
-
-      {mensaje && <p style={{ marginTop: "15px", color: "red" }}>{mensaje}</p>}
     </div>
   );
 }
-
-
-
